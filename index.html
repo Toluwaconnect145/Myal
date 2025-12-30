@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CONNECT AI: ENTERPRISE SECURE</title>
+    <script src="https://js.puter.com/v2/"></script>
+    <style>
+        body { background: #000b1a; color: #00d4ff; font-family: 'Segoe UI', sans-serif; text-align: center; padding-top: 10%; }
+        #security-status { font-size: 80px; margin-bottom: 10px; transition: 0.5s; }
+        .locked { color: #ff4444; }
+        .unlocked { color: #00ff88; text-shadow: 0 0 20px #00ff88; }
+        #info { font-size: 1.2rem; letter-spacing: 2px; }
+    </style>
+</head>
+<body onload="initConnectAI()">
+
+    <div id="security-status" class="locked">🔒</div>
+    <h1 id="brand">CONNECT AI</h1>
+    <div id="info">SECURITY PROTOCOL ACTIVE</div>
+    <div id="log" style="color:#004466; margin-top:30px; font-size:12px;">Waiting for voice signature...</div>
+
+    <script>
+        const PASSCODE = "authorize"; // Change your password here!
+        let isAuthorized = false;
+
+        const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+        recognition.continuous = true;
+
+        async function initConnectAI() {
+            // Screen Wake Lock prevents the browser from dimming
+            if ('wakeLock' in navigator) { await navigator.wakeLock.request('screen'); }
+            recognition.start();
+            speak("Connect AI system initialized. Please provide voice authorization for the Oyedele family network.");
+        }
+
+        recognition.onresult = async (event) => {
+            const speech = event.results[event.results.length - 1][0].transcript.toLowerCase();
+            console.log("Heard:", speech);
+
+            if (!isAuthorized) {
+                if (speech.includes(PASSCODE)) {
+                    isAuthorized = true;
+                    document.getElementById('security-status').innerHTML = "🔓";
+                    document.getElementById('security-status').className = "unlocked";
+                    document.getElementById('info').innerText = "SYSTEM UNLOCKED";
+                    speak("Identity confirmed. Access granted. Good day, Boss Connect. I am ready for your instructions.");
+                }
+                return;
+            }
+
+            // Formal AI Logic
+            const formalPrompt = "You are Connect AI, a professional, formal assistant for the Oyedele family. Answer with high intelligence and respect. User says: " + speech;
+            const reply = await puter.ai.chat(formalPrompt);
+            speak(reply);
+        };
+
+        function speak(text) {
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'en-GB'; // Proper British accent
+            utter.rate = 0.85;    // Professional, steady speed
+            recognition.stop();
+            utter.onend = () => { recognition.start(); };
+            window.speechSynthesis.speak(utter);
+        }
+
+        recognition.onend = () => { if(!window.speechSynthesis.speaking) recognition.start(); };
+    </script>
+</body>
+</html>
